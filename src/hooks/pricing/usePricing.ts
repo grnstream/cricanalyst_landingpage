@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import PricingService from '@/api/services/PricingService';
 import { resolveCurrencyFromHost } from '@/constants/currency';
-import { PRICING_FALLBACK } from '@/lib/pricing-fallback';
+import { getPricingFallback } from '@/lib/pricing-fallback';
 import type { Currency, PricingData } from '@/types/pricing';
 
 function usePricing({ currency }: { currency?: Currency } = {}) {
@@ -18,7 +18,7 @@ function usePricing({ currency }: { currency?: Currency } = {}) {
   // Fall back to bundled copy rather than rendering an empty pricing section:
   // on a marketing page, stale figures beat a blank strip. isError is still
   // returned so a caller can surface the outage if it wants to.
-  const pricing: PricingData = data?.data ?? PRICING_FALLBACK;
+  const pricing: PricingData = data?.data ?? getPricingFallback(selectedCurrency);
 
   return {
     pricing,
