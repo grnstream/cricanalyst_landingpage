@@ -33,6 +33,10 @@ import Footer from "../components/Footer";
 import Seo from "../components/Seo";
 import FeatureCarousel from "@/components/ui/feature-carousel";
 import type { CarouselFeature } from "@/components/ui/feature-carousel";
+import PricingSection from "@/components/pricing/PricingSection";
+import AdditionalServices from "@/components/pricing/AdditionalServices";
+import PricingCta from "@/components/pricing/PricingCta";
+import SalesEnquiryModal from "@/components/enquiry/SalesEnquiryModal";
 
 const PLATFORM_URL = import.meta.env.VITE_PLATFORM_URL as string;
 
@@ -156,6 +160,16 @@ const faqStructuredData = {
 
 function Home() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  const [selectedEnquiry, setSelectedEnquiry] = useState<string | null>(null);
+  const [isEnquiryModalOpen, setIsEnquiryModalOpen] = useState(false);
+
+  // Every pricing call to action funnels through here: the card reports which
+  // package was chosen, and the modal opens with that package pre-selected.
+  const handleEnquire = (enquiryValue: string) => {
+    setSelectedEnquiry(enquiryValue);
+    setIsEnquiryModalOpen(true);
+  };
 
   return (
     <main className="w-full overflow-x-hidden">
@@ -484,6 +498,15 @@ function Home() {
         </div>
       </motion.section>
 
+      {/* Pricing Section */}
+      <PricingSection onEnquire={handleEnquire} />
+
+      {/* Additional Services Section */}
+      <AdditionalServices onEnquire={handleEnquire} />
+
+      {/* Sales Enquiry Call To Action */}
+      <PricingCta onEnquire={handleEnquire} selectedEnquiry={selectedEnquiry} />
+
       {/* FAQs Section */}
       <motion.section
         id="faqs"
@@ -651,6 +674,12 @@ function Home() {
           </div>
         </div>
       </motion.section>
+
+      <SalesEnquiryModal
+        open={isEnquiryModalOpen}
+        onOpenChange={setIsEnquiryModalOpen}
+        selectedEnquiry={selectedEnquiry}
+      />
 
       <Footer />
     </main>
