@@ -112,12 +112,14 @@ function Footer() {
               >
                 FAQs
               </a>
+              {/* TODO: Re-enable once the contact section is implemented
               <a
                 href="/#contact"
                 className="text-gray-400 hover:text-white transition-colors text-sm py-1"
               >
                 Contact Us
               </a>
+              */}
             </div>
             <div className="flex flex-col gap-4">
               <h4 className="font-semibold text-white mb-2">Legal</h4>

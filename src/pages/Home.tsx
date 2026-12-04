@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import {
   ArrowUpRight,
   Plus,
@@ -33,6 +33,14 @@ import Footer from "../components/Footer";
 import Seo from "../components/Seo";
 import FeatureCarousel from "@/components/ui/feature-carousel";
 import type { CarouselFeature } from "@/components/ui/feature-carousel";
+import PricingSection from "@/components/pricing/PricingSection";
+import AdditionalServices from "@/components/pricing/AdditionalServices";
+import PricingCta from "@/components/pricing/PricingCta";
+// Code-split: the modal pulls in react-hook-form, zod and the phone library's
+// flag set, none of which the page needs until someone clicks a pricing CTA.
+const SalesEnquiryModal = lazy(
+  () => import("@/components/enquiry/SalesEnquiryModal"),
+);
 
 const PLATFORM_URL = import.meta.env.VITE_PLATFORM_URL as string;
 
@@ -157,6 +165,16 @@ const faqStructuredData = {
 function Home() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
+  const [selectedEnquiry, setSelectedEnquiry] = useState<string | null>(null);
+  const [isEnquiryModalOpen, setIsEnquiryModalOpen] = useState(false);
+
+  // Every pricing call to action funnels through here: the card reports which
+  // package was chosen, and the modal opens with that package pre-selected.
+  const handleEnquire = (enquiryValue: string) => {
+    setSelectedEnquiry(enquiryValue);
+    setIsEnquiryModalOpen(true);
+  };
+
   return (
     <main className="w-full overflow-x-hidden">
       <Seo
@@ -234,7 +252,8 @@ function Home() {
               aria-label="Primary Navigation"
               className="hidden lg:flex items-center gap-10 bg-white/15 backdrop-blur-md border border-white/10 rounded-full px-10 py-3.5"
             >
-              {["About Us", "Features", "FAQs", "Contact"].map((item) => (
+              {/* TODO: Re-add "Contact" once the contact section is implemented */}
+              {["About Us", "Features", "FAQs"].map((item) => (
                 <a
                   key={item}
                   href={`#${item.toLowerCase().replace(" ", "-")}`}
@@ -484,6 +503,15 @@ function Home() {
         </div>
       </motion.section>
 
+      {/* Pricing Section */}
+      <PricingSection onEnquire={handleEnquire} />
+
+      {/* Additional Services Section */}
+      <AdditionalServices onEnquire={handleEnquire} />
+
+      {/* Sales Enquiry Call To Action */}
+      <PricingCta onEnquire={handleEnquire} selectedEnquiry={selectedEnquiry} />
+
       {/* FAQs Section */}
       <motion.section
         id="faqs"
@@ -651,6 +679,17 @@ function Home() {
           </div>
         </div>
       </motion.section>
+
+      {/* Mounted only once opened, so the chunk is fetched on first use. */}
+      {isEnquiryModalOpen && (
+        <Suspense fallback={null}>
+          <SalesEnquiryModal
+            open={isEnquiryModalOpen}
+            onOpenChange={setIsEnquiryModalOpen}
+            selectedEnquiry={selectedEnquiry}
+          />
+        </Suspense>
+      )}
 
       <Footer />
     </main>

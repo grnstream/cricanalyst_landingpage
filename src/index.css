@@ -1,7 +1,9 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-sans:
+    "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 
   /* shadcn/ui semantic colour tokens, mapped to the CricAnalyst palette.
      These let drop-in `components/ui/*` primitives use bg-background,
@@ -39,4 +41,11 @@ body {
 #root {
   overflow-x: hidden;
   width: 100%;
+}
+
+/* reCAPTCHA v3's floating badge is hidden because it overlaps the page's own
+   bottom-right content. Google's terms allow this only when the form carries
+   the "Protected by reCAPTCHA" notice instead — see SalesEnquiryModal. */
+.grecaptcha-badge {
+  visibility: hidden;
 }
