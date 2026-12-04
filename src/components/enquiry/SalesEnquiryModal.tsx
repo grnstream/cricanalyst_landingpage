@@ -23,6 +23,7 @@ import {
   resolveEnquiryValue,
 } from "@/lib/enquiry-options";
 import { PRICING_CTA_SECTION } from "@/constants/pricing-content";
+import { executeRecaptcha } from "@/lib/recaptcha";
 
 const EMPTY_FORM: SalesEnquiryPayload = {
   interestedIn: GENERAL_ENQUIRY_OPTION.value,
@@ -51,8 +52,15 @@ function SalesEnquiryModal({
 
   const [errorMessage, setErrorMessage] = useState<string>("");
   const [isSubmitted, setIsSubmitted] = useState(false);
+  // Separate from the mutation's isPending: the captcha round trip happens
+  // before the request starts, and the button must stay disabled through it.
+  const [isVerifying, setIsVerifying] = useState(false);
 
   const optionGroups = buildEnquiryOptionGroups(packages);
+
+  // The captcha round trip and the request itself look the same to the
+  // visitor, so one flag drives the button through both.
+  const isSubmitDisabled = isVerifying || isPending;
 
   const {
     control,
@@ -85,15 +93,35 @@ function SalesEnquiryModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, selectedEnquiry, reset]);
 
-  const onSubmit = (formValues: SalesEnquiryPayload) => {
-    if (isPending) {
+  const onSubmit = async (formValues: SalesEnquiryPayload) => {
+    if (isPending || isVerifying) {
       return;
     }
 
     setErrorMessage("");
 
+    // Minted per submission: v3 tokens are single-use and expire in about two
+    // minutes, so this cannot be fetched when the modal opens.
+    let recaptchaToken: string;
+
+    setIsVerifying(true);
+
+    try {
+      recaptchaToken = await executeRecaptcha();
+    } catch {
+      // Google's script is blocked or unreachable. Say so plainly and point
+      // at the email fallback rather than leaving the visitor pressing a
+      // button that will never work.
+      setErrorMessage(
+        "We could not run the spam check in your browser. Please disable any blockers and try again, or email us directly.",
+      );
+      return;
+    } finally {
+      setIsVerifying(false);
+    }
+
     submitSalesEnquiryApi(
-      { ...formValues, currency },
+      { ...formValues, currency, recaptchaToken },
       {
         onSuccess: () => setIsSubmitted(true),
         onError: (error) => {
@@ -137,15 +165,6 @@ function SalesEnquiryModal({
         </div>
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-6">
-          {errorMessage && (
-            <div
-              role="alert"
-              className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-            >
-              {errorMessage}
-            </div>
-          )}
-
           <div className="flex flex-col gap-5">
             <FormField
               htmlFor="interestedIn"
@@ -271,12 +290,49 @@ function SalesEnquiryModal({
 
           <button
             type="submit"
-            disabled={isPending}
+            disabled={isSubmitDisabled}
             className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-[#0a0a0a] px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#1f1f1f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00B786] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isPending ? "Sending..." : "Submit Sales Enquiry"}
+            {isSubmitDisabled ? "Sending..." : "Submit Sales Enquiry"}
             <Send className="h-4 w-4" aria-hidden="true" />
           </button>
+
+          {/* Sits below the submit button rather than at the top of the form:
+              the visitor is looking here when they press Submit, so a failure
+              reads without scrolling back up a long form. role="alert" still
+              announces it to screen readers wherever it appears. */}
+          {errorMessage && (
+            <div
+              role="alert"
+              className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            >
+              {errorMessage}
+            </div>
+          )}
+
+          {/* Required by Google's terms wherever the floating reCAPTCHA badge
+              is hidden, which index.css does so it cannot overlap the page. */}
+          <p className="mt-4 text-center text-xs leading-[1.6] text-gray-400">
+            Protected by reCAPTCHA. The Google{" "}
+            <a
+              href="https://policies.google.com/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 hover:text-gray-600"
+            >
+              Privacy Policy
+            </a>{" "}
+            and{" "}
+            <a
+              href="https://policies.google.com/terms"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 hover:text-gray-600"
+            >
+              Terms of Service
+            </a>{" "}
+            apply.
+          </p>
 
           <p className="mt-3 text-center text-sm text-gray-500">
             Alternatively, directly contact{" "}

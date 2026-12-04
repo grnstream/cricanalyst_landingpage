@@ -7,6 +7,7 @@ import PricingCard from "./PricingCard";
 import PricingCardSkeleton from "./PricingCardSkeleton";
 import PricingTabs from "./PricingTabs";
 import MatchDayEstimator from "./MatchDayEstimator";
+import SalesTeamCopy from "./SalesTeamCopy";
 import { formatAmount } from "@/constants/currency";
 import {
   PRICING_SECTION,
@@ -93,9 +94,10 @@ function PricingSection({ onEnquire }: PricingSectionProps) {
           <h3 className="mt-3 text-2xl font-bold tracking-tight text-black md:text-3xl">
             {tabContent.heading}
           </h3>
-          <p className="mt-4 text-base leading-[1.6] text-gray-500">
-            {tabContent.supportingText}
-          </p>
+          <SalesTeamCopy
+            text={tabContent.supportingText}
+            className="mt-4 text-base leading-[1.6] text-gray-500"
+          />
         </motion.div>
 
         {/* Cards */}

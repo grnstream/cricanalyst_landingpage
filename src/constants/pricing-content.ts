@@ -5,6 +5,18 @@
 // Only the packages and their prices come from the API, because sales edits
 // those independently and they differ per currency.
 
+// Where sales enquiries go. Declared once here so the mailto links in the
+// copy and the address printed in the call to action can never disagree.
+export const SALES_EMAIL = "sales@cricanalyst.io";
+
+// Marker inside a copy string, replaced at render time by a mailto link to
+// SALES_EMAIL. Kept as a token rather than splitting the sentence into
+// fragments so the copy stays readable and translatable as one phrase.
+export const SALES_TEAM_TOKEN = "{salesTeam}";
+
+// The words the link is wrapped around where the token appears.
+export const SALES_TEAM_LINK_LABEL = "sales team";
+
 export const PRICING_TABS = {
   ANNUAL: "annual",
   MATCH: "match",
@@ -24,7 +36,7 @@ export const PRICING_SECTION = {
     eyebrow: "Annual Subscription",
     heading: "Choose the Right Plan for Your Team",
     supportingText:
-      "Explore our annual subscription plans designed to meet the cricket analytics needs of schools, clubs, academies and professional teams. Contact our sales team to discuss your requirements and get started.",
+      "Explore our annual subscription plans designed to meet the cricket analytics needs of schools, clubs, academies and professional teams. Contact our {salesTeam} to discuss your requirements and get started.",
     footnote:
       "All annual subscriptions are arranged through our sales team and activated upon payment confirmation.",
   },
@@ -32,7 +44,7 @@ export const PRICING_SECTION = {
     eyebrow: "Pay As You Play",
     heading: "Flexible Access for Every Match",
     supportingText:
-      "Access CricAnalyst for individual cricket matches without an annual subscription. Share your match schedule with our sales team to arrange software access and any additional services you require.",
+      "Access CricAnalyst for individual cricket matches without an annual subscription. Share your match schedule with our {salesTeam} to arrange software access and any additional services you require.",
     footnote:
       "Arrangements in advance and payment confirmations are required before software access is granted. Terms & Conditions apply.",
   },
@@ -53,7 +65,7 @@ export const PRICING_CTA_SECTION = {
   supportingText:
     "Whether you are managing a school cricket team, a professional club, an academy or a tournament, our team is here to help you find the right CricAnalyst solution.",
   buttonLabel: "Contact Our Sales Team",
-  salesEmail: "sales@cricanalyst.io",
+  salesEmail: SALES_EMAIL,
 } as const;
 
 // Sent as the enquiry subject when someone opens the form from the general
