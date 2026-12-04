@@ -14,6 +14,10 @@ type PricingCardProps = {
   // Additional-service cards lead with an icon where plan cards lead with the
   // category chip. Passing one swaps the header rather than stacking both.
   icon?: LucideIcon;
+  // False when the figures did not come from the API — the bundled fallback is
+  // in use. The card then invites contact instead of quoting a number nobody
+  // has confirmed. Defaults to true so a caller with live data says nothing.
+  isPriceAvailable?: boolean;
 };
 
 function PricingCard({
@@ -21,6 +25,7 @@ function PricingCard({
   currency,
   onEnquire,
   icon: Icon,
+  isPriceAvailable = true,
 }: PricingCardProps) {
   const {
     name,
@@ -68,24 +73,40 @@ function PricingCard({
       {tagline && <p className="mt-1 text-sm text-gray-500">{tagline}</p>}
 
       {/* Price block. The currency code sits on its own line above the amount
-          because LKR figures run long enough to wrap beside a symbol. */}
-      <div className="mt-6">
-        <span className="block text-sm font-medium text-gray-500">
-          {currency}
-        </span>
-        <span className="block text-4xl font-bold leading-tight tracking-tight text-black md:text-[2.75rem]">
-          {formatAmount(price.amount)}
-        </span>
-        <span className="mt-1 block text-sm text-gray-500">
-          {price.unitLabel}
-        </span>
-        {additionalCharge && (
-          <span className="mt-2 block text-sm font-medium text-[#00B786]">
-            + {currency} {formatAmount(additionalCharge.amount)}{" "}
-            {additionalCharge.unitLabel}
+          because LKR figures run long enough to wrap beside a symbol.
+          With no confirmed figure the amount is replaced outright rather than
+          shown struck through or approximated — a wrong number on a pricing
+          page is worse than no number. */}
+      {isPriceAvailable ? (
+        <div className="mt-6">
+          <span className="block text-sm font-medium text-gray-500">
+            {currency}
           </span>
-        )}
-      </div>
+          <span className="block text-4xl font-bold leading-tight tracking-tight text-black md:text-[2.75rem]">
+            {formatAmount(price.amount)}
+          </span>
+          <span className="mt-1 block text-sm text-gray-500">
+            {price.unitLabel}
+          </span>
+          {additionalCharge && (
+            <span className="mt-2 block text-sm font-medium text-[#00B786]">
+              + {currency} {formatAmount(additionalCharge.amount)}{" "}
+              {additionalCharge.unitLabel}
+            </span>
+          )}
+        </div>
+      ) : (
+        <div className="mt-6">
+          <span className="block text-2xl font-bold leading-tight tracking-tight text-black md:text-[1.75rem]">
+            Contact us for pricing
+          </span>
+          {/* The unit is kept: it says how the plan is billed, which is still
+              true without a figure. */}
+          <span className="mt-1 block text-sm text-gray-500">
+            {price.unitLabel}
+          </span>
+        </div>
+      )}
 
       {description && (
         <p className="mt-5 text-sm leading-[1.6] text-gray-500">

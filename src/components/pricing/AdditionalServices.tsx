@@ -34,7 +34,7 @@ type AdditionalServicesProps = {
 function AdditionalServices({ onEnquire }: AdditionalServicesProps) {
   // Reads the same cached query as the pricing section — TanStack Query
   // de-duplicates it, so this does not cause a second request.
-  const { packages, currency, isPending } = usePricing();
+  const { packages, currency, isPending, isFallback } = usePricing();
   const services = packages.additionalService;
 
   // These services put our staff at the ground, which we only do in Sri Lanka
@@ -91,6 +91,7 @@ function AdditionalServices({ onEnquire }: AdditionalServicesProps) {
                     currency={currency}
                     onEnquire={onEnquire}
                     icon={SERVICE_ICONS[servicePackage.slug]}
+                    isPriceAvailable={!isFallback}
                   />
                 </motion.div>
               ))}

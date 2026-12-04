@@ -16,9 +16,16 @@ function usePricing({ currency }: { currency?: Currency } = {}) {
   });
 
   // Fall back to bundled copy rather than rendering an empty pricing section:
-  // on a marketing page, stale figures beat a blank strip. isError is still
-  // returned so a caller can surface the outage if it wants to.
+  // the strip keeps its cards, headings and calls to action. The amounts are
+  // NOT presented as real — isFallback tells callers to invite contact instead
+  // of quoting a figure the API never confirmed.
   const pricing: PricingData = data?.data ?? getPricingFallback(selectedCurrency);
+
+  // True exactly when the bundled copy is what is being rendered. Derived from
+  // the absence of API data rather than from isError: a failed background
+  // refetch sets isError while cached live data is still on screen, and those
+  // prices are real.
+  const isFallback = !isPending && !data?.data;
 
   return {
     pricing,
@@ -27,7 +34,7 @@ function usePricing({ currency }: { currency?: Currency } = {}) {
     availableCurrencies: pricing.availableCurrencies,
     isPending,
     isError,
-    isFallback: isError || (!isPending && !data?.data),
+    isFallback,
   };
 }
 

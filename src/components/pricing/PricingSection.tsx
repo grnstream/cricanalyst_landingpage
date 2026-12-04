@@ -32,7 +32,7 @@ type PricingSectionProps = {
 
 function PricingSection({ onEnquire }: PricingSectionProps) {
   const [activeTab, setActiveTab] = useState<PricingTab>(PRICING_TABS.ANNUAL);
-  const { packages, currency, isPending } = usePricing();
+  const { packages, currency, isPending, isFallback } = usePricing();
 
   const isAnnualTab = activeTab === PRICING_TABS.ANNUAL;
   const tabContent = isAnnualTab ? PRICING_SECTION.annual : PRICING_SECTION.match;
@@ -43,7 +43,9 @@ function PricingSection({ onEnquire }: PricingSectionProps) {
 
   // Add-ons are priced extras that belong under the annual plans as a footnote
   // line rather than as cards of their own.
-  const addOnFootnotes = isAnnualTab
+  // Suppressed along with the card prices when the figures are unconfirmed:
+  // the footnote quotes an amount too.
+  const addOnFootnotes = isAnnualTab && !isFallback
     ? packages.addOn.map(
         (addOn) =>
           `${addOn.name}: ${currency} ${formatAmount(addOn.price.amount)} ${addOn.price.unitLabel}.`,
@@ -133,6 +135,7 @@ function PricingSection({ onEnquire }: PricingSectionProps) {
                     pricingPackage={pricingPackage}
                     currency={currency}
                     onEnquire={onEnquire}
+                    isPriceAvailable={!isFallback}
                   />
                 </motion.div>
               ))}
@@ -144,7 +147,7 @@ function PricingSection({ onEnquire }: PricingSectionProps) {
             It drives its own entrance: the section's whileInView has already
             fired (once: true) by the time a tab switch mounts this, so an
             inherited variant would leave it stuck at opacity 0. */}
-        {!isAnnualTab && !isPending && (
+        {!isAnnualTab && !isPending && !isFallback && (
           <motion.div
             initial="hidden"
             animate="visible"
