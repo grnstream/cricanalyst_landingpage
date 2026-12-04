@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidPhoneNumber } from "react-phone-number-input";
 
 // Mirrors the required/optional split shown on the sales enquiry form: name,
 // organisation and email are mandatory, the rest help sales prepare but should
@@ -21,14 +22,19 @@ export const SalesEnquiryFormSchema = z.object({
     .min(1, "Email address is required")
     .email("Enter a valid email address")
     .max(254, "Email address is too long"),
-  // Deliberately permissive: visitors write numbers in many shapes, and a
-  // strict pattern here would turn a lead away over a space or a bracket.
+  // Optional, but a number that IS given must be dialable — the phone field
+  // produces E.164, so this validates the same value sales would ring.
+  // Matches the refinement cricanalyst_frontend uses on optional numbers.
   contactNumber: z
     .string()
     .trim()
-    .max(30, "Contact number is too long")
+    .refine(
+      (phoneNumber) => phoneNumber === "" || isValidPhoneNumber(phoneNumber),
+      "Enter a valid phone number for the selected country",
+    )
     .optional()
     .or(z.literal("")),
+  // Chosen from a list, so this only guards against a crafted request.
   country: z
     .string()
     .trim()

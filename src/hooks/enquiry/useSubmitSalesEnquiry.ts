@@ -2,15 +2,15 @@ import { useMutation } from "@tanstack/react-query";
 import type { AxiosError } from "axios";
 
 import EnquiryService from "@/api/services/EnquiryService";
+import type { SalesEnquiryRequest } from "@/api/services/EnquiryService";
 import type { ApiErrorResponse } from "@/types/axios";
-import type { SalesEnquiryPayload } from "@/validators/enquiry-validators";
 
 function useSubmitSalesEnquiry() {
   const {
     mutate: submitSalesEnquiryApi,
     mutateAsync: submitSalesEnquiryAsync,
     isPending,
-  } = useMutation<unknown, AxiosError<ApiErrorResponse>, SalesEnquiryPayload>({
+  } = useMutation<unknown, AxiosError<ApiErrorResponse>, SalesEnquiryRequest>({
     mutationFn: EnquiryService.submitSalesEnquiry,
   });
 

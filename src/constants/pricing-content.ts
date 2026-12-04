@@ -34,7 +34,7 @@ export const PRICING_SECTION = {
     supportingText:
       "Access CricAnalyst for individual cricket matches without an annual subscription. Share your match schedule with our sales team to arrange software access and any additional services you require.",
     footnote:
-      "Advance arrangements and payment confirmation are required before software access is provided. Cancellation and postponement policies apply.",
+      "Arrangements in advance and payment confirmations are required before software access is granted. Terms & Conditions apply.",
   },
 } as const;
 
@@ -44,12 +44,12 @@ export const ADDITIONAL_SERVICES_SECTION = {
   supportingText:
     "Complement your CricAnalyst subscription with professional video feed setup and on-site match analyst support. Contact our team to arrange the services based on your match requirements.",
   footnote:
-    "Additional services are subject to availability and prior arrangements with our sales team.",
+    "Additional services are subject to availability and prior arrangements with our sales team. Terms & Conditions apply.",
 } as const;
 
 export const PRICING_CTA_SECTION = {
   eyebrow: "Let's Talk Cricket Analytics",
-  heading: "Find the Right Solution for Your Team.",
+  heading: "Find the Right Solution for Your Team",
   supportingText:
     "Whether you are managing a school cricket team, a professional club, an academy or a tournament, our team is here to help you find the right CricAnalyst solution.",
   buttonLabel: "Contact Our Sales Team",

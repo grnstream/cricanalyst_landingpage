@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import {
   ArrowUpRight,
   Plus,
@@ -36,7 +36,11 @@ import type { CarouselFeature } from "@/components/ui/feature-carousel";
 import PricingSection from "@/components/pricing/PricingSection";
 import AdditionalServices from "@/components/pricing/AdditionalServices";
 import PricingCta from "@/components/pricing/PricingCta";
-import SalesEnquiryModal from "@/components/enquiry/SalesEnquiryModal";
+// Code-split: the modal pulls in react-hook-form, zod and the phone library's
+// flag set, none of which the page needs until someone clicks a pricing CTA.
+const SalesEnquiryModal = lazy(
+  () => import("@/components/enquiry/SalesEnquiryModal"),
+);
 
 const PLATFORM_URL = import.meta.env.VITE_PLATFORM_URL as string;
 
@@ -675,11 +679,16 @@ function Home() {
         </div>
       </motion.section>
 
-      <SalesEnquiryModal
-        open={isEnquiryModalOpen}
-        onOpenChange={setIsEnquiryModalOpen}
-        selectedEnquiry={selectedEnquiry}
-      />
+      {/* Mounted only once opened, so the chunk is fetched on first use. */}
+      {isEnquiryModalOpen && (
+        <Suspense fallback={null}>
+          <SalesEnquiryModal
+            open={isEnquiryModalOpen}
+            onOpenChange={setIsEnquiryModalOpen}
+            selectedEnquiry={selectedEnquiry}
+          />
+        </Suspense>
+      )}
 
       <Footer />
     </main>

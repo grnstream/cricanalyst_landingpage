@@ -4,6 +4,7 @@ import { ClipboardList, Video } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import usePricing from "@/hooks/pricing/usePricing";
+import { areOnSiteServicesAvailable } from "@/constants/region";
 import PricingCard from "./PricingCard";
 import PricingCardSkeleton from "./PricingCardSkeleton";
 import { ADDITIONAL_SERVICES_SECTION } from "@/constants/pricing-content";
@@ -35,6 +36,13 @@ function AdditionalServices({ onEnquire }: AdditionalServicesProps) {
   // de-duplicates it, so this does not cause a second request.
   const { packages, currency, isPending } = usePricing();
   const services = packages.additionalService;
+
+  // These services put our staff at the ground, which we only do in Sri Lanka
+  // for now, so the international site must not advertise them. Checked
+  // before the loading branch so the .io site never flashes the skeletons.
+  if (!areOnSiteServicesAvailable()) {
+    return null;
+  }
 
   // Nothing published and nothing loading: drop the section entirely rather
   // than leaving an empty heading on the page.

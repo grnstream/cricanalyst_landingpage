@@ -27,7 +27,9 @@ function calculateEstimate({
   multiDayPackage?: PricingPackage;
 }): number | null {
   if (matchDays <= 1) {
-    return singleDayPackage?.price.amount ?? multiDayPackage?.price.amount ?? null;
+    return (
+      singleDayPackage?.price.amount ?? multiDayPackage?.price.amount ?? null
+    );
   }
 
   if (!multiDayPackage) {
@@ -105,7 +107,7 @@ function MatchDayEstimator({
               Estimated software subscription
             </span>
             <span className="block text-xs text-gray-500">
-              Excluding additional services and applicable taxes
+              No additional charges will apply unless separately agreed upon
             </span>
           </div>
           <span className="text-xl font-bold text-[#00B786]">

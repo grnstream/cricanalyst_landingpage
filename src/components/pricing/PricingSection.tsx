@@ -138,9 +138,14 @@ function PricingSection({ onEnquire }: PricingSectionProps) {
           )}
         </div>
 
-        {/* Match-day estimator, under the match tab only */}
+        {/* Match-day estimator, under the match tab only.
+            It drives its own entrance: the section's whileInView has already
+            fired (once: true) by the time a tab switch mounts this, so an
+            inherited variant would leave it stuck at opacity 0. */}
         {!isAnnualTab && !isPending && (
           <motion.div
+            initial="hidden"
+            animate="visible"
             variants={fadeInUp}
             className="mx-auto mt-6 max-w-4xl"
           >

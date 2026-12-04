@@ -55,7 +55,7 @@ function PricingCard({
           </span>
         )}
         {isHighlighted && (
-          <span className="inline-flex items-center rounded-full bg-[#0a0a0a] px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-wider text-white">
+          <span className="inline-flex items-center rounded-full bg-[#00B786] px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-wider text-white">
             Recommended
           </span>
         )}
@@ -119,12 +119,7 @@ function PricingCard({
           <button
             type="button"
             onClick={() => onEnquire(cta.enquiryValue)}
-            className={cn(
-              "w-full rounded-xl px-5 py-3.5 text-sm font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00B786] focus-visible:ring-offset-2",
-              isHighlighted
-                ? "bg-[#00B786] text-white hover:bg-[#009e74]"
-                : "border border-gray-300 text-black hover:border-gray-400 hover:bg-gray-50",
-            )}
+            className="w-full rounded-xl bg-[#00B786] px-5 py-3.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#009e74] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00B786] focus-visible:ring-offset-2"
           >
             {cta.label}
           </button>

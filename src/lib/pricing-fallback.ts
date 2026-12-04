@@ -55,7 +55,7 @@ const ANNUAL_PLANS: FallbackDefinition[] = [
     priceUnitLabel: "per year",
     features: [
       "Everything in Basic",
-      "Up to 1 TB cloud storage",
+      "Up to 5 TB cloud storage",
       "Additional storage options",
     ],
     ctaLabel: "Enquire About Professional",

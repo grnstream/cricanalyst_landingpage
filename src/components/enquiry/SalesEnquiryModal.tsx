@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2, Send } from "lucide-react";
 
@@ -8,6 +8,8 @@ import FormField from "@/components/form/FormField";
 import TextInput from "@/components/form/TextInput";
 import TextArea from "@/components/form/TextArea";
 import SelectInput from "@/components/form/SelectInput";
+import CountrySelect from "@/components/form/CountrySelect";
+import PhoneNumberInput from "@/components/form/PhoneNumberInput";
 
 import usePricing from "@/hooks/pricing/usePricing";
 import useSubmitSalesEnquiry from "@/hooks/enquiry/useSubmitSalesEnquiry";
@@ -44,7 +46,7 @@ function SalesEnquiryModal({
   onOpenChange,
   selectedEnquiry,
 }: SalesEnquiryModalProps) {
-  const { packages } = usePricing();
+  const { packages, currency } = usePricing();
   const { submitSalesEnquiryApi, isPending } = useSubmitSalesEnquiry();
 
   const [errorMessage, setErrorMessage] = useState<string>("");
@@ -53,6 +55,7 @@ function SalesEnquiryModal({
   const optionGroups = buildEnquiryOptionGroups(packages);
 
   const {
+    control,
     register,
     reset,
     handleSubmit,
@@ -89,15 +92,18 @@ function SalesEnquiryModal({
 
     setErrorMessage("");
 
-    submitSalesEnquiryApi(formValues, {
-      onSuccess: () => setIsSubmitted(true),
-      onError: (error) => {
-        setErrorMessage(
-          error.response?.data?.message ||
-            "We could not send your enquiry just now. Please try again, or email us directly.",
-        );
+    submitSalesEnquiryApi(
+      { ...formValues, currency },
+      {
+        onSuccess: () => setIsSubmitted(true),
+        onError: (error) => {
+          setErrorMessage(
+            error.response?.data?.message ||
+              "We could not send your enquiry just now. Please try again, or email us directly.",
+          );
+        },
       },
-    });
+    );
   };
 
   return (
@@ -209,13 +215,20 @@ function SalesEnquiryModal({
                 label="Contact number"
                 errorMessage={errors.contactNumber?.message}
               >
-                <TextInput
-                  id="contactNumber"
-                  type="tel"
-                  autoComplete="tel"
-                  placeholder="+94 ..."
-                  hasError={Boolean(errors.contactNumber)}
-                  {...register("contactNumber")}
+                <Controller
+                  control={control}
+                  name="contactNumber"
+                  render={({ field }) => (
+                    <PhoneNumberInput
+                      id="contactNumber"
+                      autoComplete="tel"
+                      placeholder="Your contact number"
+                      hasError={Boolean(errors.contactNumber)}
+                      value={field.value}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                    />
+                  )}
                 />
               </FormField>
             </div>
@@ -225,12 +238,19 @@ function SalesEnquiryModal({
               label="Country"
               errorMessage={errors.country?.message}
             >
-              <TextInput
-                id="country"
-                autoComplete="country-name"
-                placeholder="Your country"
-                hasError={Boolean(errors.country)}
-                {...register("country")}
+              <Controller
+                control={control}
+                name="country"
+                render={({ field }) => (
+                  <CountrySelect
+                    id="country"
+                    placeholder="Select your country"
+                    hasError={Boolean(errors.country)}
+                    value={field.value ?? ""}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                  />
+                )}
               />
             </FormField>
 
@@ -242,7 +262,7 @@ function SalesEnquiryModal({
               <TextArea
                 id="additionalRequirements"
                 rows={4}
-                placeholder="Tell us about your team, match schedule or specific requirements."
+                placeholder="Tell us about your team, match schedules or specific requirements."
                 hasError={Boolean(errors.additionalRequirements)}
                 {...register("additionalRequirements")}
               />
@@ -259,7 +279,7 @@ function SalesEnquiryModal({
           </button>
 
           <p className="mt-3 text-center text-sm text-gray-500">
-            Alternatively, contact us directly at{" "}
+            Alternatively, directly contact{" "}
             <a
               href={`mailto:${PRICING_CTA_SECTION.salesEmail}`}
               className="font-medium text-[#00B786] underline-offset-4 hover:underline"

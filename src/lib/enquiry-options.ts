@@ -2,6 +2,7 @@
 // published, so the options can never drift from the cards on the page.
 
 import { GENERAL_ENQUIRY_VALUE } from "@/constants/pricing-content";
+import { areOnSiteServicesAvailable } from "@/constants/region";
 import type { PricingPackageGroups } from "@/types/pricing";
 
 export type EnquiryOption = {
@@ -21,6 +22,12 @@ export const GENERAL_ENQUIRY_OPTION: EnquiryOption = {
 
 export function buildEnquiryOptionGroups(
   packages: PricingPackageGroups,
+  // Defaulted rather than required so a new call site cannot forget the gate
+  // and reopen on-site services on the international site; passing it
+  // explicitly keeps the builder testable without a window.
+  { includeOnSiteServices = areOnSiteServicesAvailable() }: {
+    includeOnSiteServices?: boolean;
+  } = {},
 ): EnquiryOptionGroup[] {
   const groupDefinitions: Array<{
     label: string;
@@ -28,7 +35,12 @@ export function buildEnquiryOptionGroups(
   }> = [
     { label: "Annual Plans", packages: packages.annualPlan },
     { label: "Match Based", packages: packages.matchAccess },
-    { label: "Additional Services", packages: packages.additionalService },
+    // Hidden wherever the Additional Services strip is hidden, so the form
+    // can never offer something the page does not sell in that region.
+    {
+      label: "Additional Services",
+      packages: includeOnSiteServices ? packages.additionalService : [],
+    },
   ];
 
   return groupDefinitions
