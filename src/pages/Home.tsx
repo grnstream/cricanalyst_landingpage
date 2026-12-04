@@ -252,7 +252,8 @@ function Home() {
               aria-label="Primary Navigation"
               className="hidden lg:flex items-center gap-10 bg-white/15 backdrop-blur-md border border-white/10 rounded-full px-10 py-3.5"
             >
-              {["About Us", "Features", "FAQs", "Contact"].map((item) => (
+              {/* TODO: Re-add "Contact" once the contact section is implemented */}
+              {["About Us", "Features", "FAQs"].map((item) => (
                 <a
                   key={item}
                   href={`#${item.toLowerCase().replace(" ", "-")}`}
