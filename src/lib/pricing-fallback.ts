@@ -145,7 +145,7 @@ const ADD_ONS: FallbackDefinition[] = [
     slug: "cloud-storage",
     name: "Additional cloud storage",
     amounts: { LKR: 125000 },
-    priceUnitLabel: "per TB annually",
+    priceUnitLabel: "per 5TB annually",
     features: [],
   },
 ];
